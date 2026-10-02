@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RepoRisk investigation report</title><style>{{ css|safe }}</style></head><body><main class="export">
+<div class="brand">RepoRisk <span>INVESTIGATION REPORT</span></div>
+<h1>{{ report.repository }}</h1><p class="muted">{{ report.get('created_at', '') }} · {{ report.status }}</p>
+<div class="notice">Dependency evidence identifies affected versions, not deployment exploitability. AI-generated briefs require review against the original evidence.</div>
+<dl class="metadata"><dt>Commit</dt><dd>{{ report.get('commit', 'Not resolved') }}</dd><dt>Scanner</dt><dd>{{ report.get('scanner_version', 'Not run') }}</dd><dt>AI provider / model</dt><dd>{{ report.get('provider', '') }} / {{ report.get('model', '') }}</dd><dt>Packages / findings</dt><dd>{{ report.get('package_count', 0) }} / {{ report.findings|length }}</dd></dl>
+{% if report.get('error') %}<p class="error">{{ report.error }}</p>{% endif %}
+{% for w in report.warnings %}<p class="warning">{{ w }}</p>{% endfor %}
+{% if not report.findings %}<p>No findings recorded. This statement applies only to the scope and status shown above.</p>{% endif %}
+{% for f in report.findings %}<section class="panel export-finding"><h2>{{ f.package }} <span class="badge {{ f.severity|lower }}">{{ f.severity }}</span></h2><p>{{ f.ecosystem }} · locked/declared version {{ f.version }}</p>
+<p class="muted">{{ f.sources|join(', ') }}</p><p>Published fixed versions: {{ f.fixed_versions|join(', ') or 'Not published' }}. Upgrade compatibility has not been tested.</p>
+{% for a in f.advisories %}<h3>{{ a.id }}</h3><p>{{ a.get('summary', '') }}</p><details><summary>Original advisory evidence</summary><pre>{{ a.get('details', '') }}</pre></details><ul>{% for r in a.get('references', []) %}{% if r.get('url', '')|safe_url %}<li><a href="{{ r.url|safe_url }}" rel="noopener noreferrer">{{ r.get('type', 'Source') }}: {{ r.url }}</a></li>{% endif %}{% endfor %}</ul>{% endfor %}
+{% if f.brief %}<div class="ai-block"><h3>AI-generated; review against the evidence</h3><p>{{ f.brief.explanation.text }}</p><small>Evidence: {{ f.brief.explanation.evidence_ids|join(', ') }}</small>
+{% for label in ['impact','prerequisites','remediation'] %}<h4>{{ label|title }}</h4><ul>{% for c in f.brief[label] %}<li>{{ c.text }} <small>[{{ c.evidence_ids|join(', ') }}]</small></li>{% endfor %}</ul>{% endfor %}
+<h4>Suggested review questions</h4><ul>{% for q in f.brief.review_questions %}<li>{{ q }}</li>{% endfor %}</ul><small>{{ f.brief.provider }} · {{ f.brief.model }} · prompt {{ f.brief.prompt_version }}</small></div>
+{% else %}<p class="muted">AI brief: {{ f.brief_status }}{% if f.get('brief_error') %} — {{ f.brief_error }}{% endif %}</p>{% endif %}</section>{% endfor %}
+<h2>Unchanged input provenance</h2>{% for f in report.files %}<p>{{ f.path }}<br><code>SHA-256 {{ f.sha256 }}</code></p>{% endfor %}
+</main></body></html>

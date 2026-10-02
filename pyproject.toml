@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reporisk"
+version = "0.1.0"
+description = "Real dependency vulnerability evidence with reviewable AI investigation briefs"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "httpx>=0.28,<1", "jinja2>=3.1,<4", "pydantic-settings>=2.7,<3", "itsdangerous>=2.2,<3", "packaging>=24", "cvss>=3.4,<4"]
+
+[project.scripts]
+reporisk = "reporisk.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-asyncio>=0.25,<2", "playwright>=1.50,<2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["reporisk"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = ["browser: live local browser acceptance", "live: real external integrations"]
