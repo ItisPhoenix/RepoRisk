@@ -2,29 +2,46 @@
 
 Local dependency-security investigations built from real public GitHub files and published OSV advisories, with separately labelled AI review briefs.
 
-![RepoRisk investigation form](docs/images/investigation-form.jpg)
+## Interface
 
-This interface photo excludes saved investigations and findings. Scan history, exports and local audit artifacts are not distributed.
+Actual interface screenshots, cropped to exclude saved investigations and findings.
 
-Implementation was developed with AI assistance from the approved product plan. Actual source provenance, automated checks and real integration acceptanceâ€”not model assertionsâ€”support the recorded results.
+![RepoRisk overview](docs/images/overview.jpg)
+
+### Start an investigation
+
+![Repository, revision and AI provider form](docs/images/investigation-form.jpg)
+
+### Input validation
+
+![Unsupported repository URL rejected before scanning](docs/images/input-validation.jpg)
+
+## Features
+
+- Scan public GitHub Python and npm dependency files at an immutable commit.
+- Inspect published OSV advisories with severity, source links and file hashes.
+- Generate separately labelled AI investigation briefs using Ollama or a hosted API.
+- Filter findings, revisit local history and export HTML, JSON or Markdown.
+- Keep repository code unexecuted and credentials outside reports.
 
 ## Start on Windows
 
-Prerequisites: `uv` and an installed Edge browser for Windows browser tests. RepoRisk uses Python 3.12 and a native, checksum-verified OSV-Scanner 2.6.0. Docker is unnecessary.
+Prerequisites: Windows, Git and `uv`. Edge is used only for optional browser tests. The repository is private, so clone with an authorized GitHub account. RepoRisk uses Python 3.12 and a native, checksum-verified OSV-Scanner 2.6.0. Docker is unnecessary.
 
 ```powershell
-cd D:\RepoRisk
-powershell -ExecutionPolicy Bypass -File scripts\Setup-RepoRisk.ps1
+git clone https://github.com/ItisPhoenix/RepoRisk.git
+cd RepoRisk
+powershell -ExecutionPolicy Bypass -File .\scripts\Setup-RepoRisk.ps1
 ```
 
 Setup stores downloads, Python/cache files and the portable Ollama runtime within `.tools/`. Model weights are in `.data/ollama-models/`. Ollama also uses the current user's existing `.ollama` runtime directory. Initial downloads are several GB. Existing `.env` is never overwritten.
 
 Edit `.env` locally. Local inference is the default; hosted inference requires `HOSTED_BASE_URL`, `HOSTED_MODEL`, and `HOSTED_API_KEY`. Supply the API root including `/v1` if your provider uses it. RepoRisk adds `/chat/completions` once and never invents a `/v1` path. Keys stay off the browser and out of reports.
 
-`HOSTED_MAX_TOKENS` defaults to 4096 and accepts 512â€“8192. Reasoning models may consume their completion budget before emitting final JSON; increase this within the bound if necessary. The original configured preview reasoning model required an 8192 budget during acceptance. This setting controls maximum provider usage, not guaranteed output quality.
+`HOSTED_MAX_TOKENS` defaults to 4096 and accepts 512-8192. Reasoning models may consume their completion budget before emitting final JSON; increase this within the bound if necessary. The original configured preview reasoning model required an 8192 budget during acceptance. This setting controls maximum provider usage, not guaranteed output quality.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\Start-RepoRisk.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\Start-RepoRisk.ps1
 ```
 
 Open **http://127.0.0.1:8765**. The app binds only to localhost and uses one worker. Do not run multiple application instances against the same data directory.
@@ -96,6 +113,6 @@ The scanner's own JSON output, including its original source-path strings, is pr
 
 ## Publishing and limitations
 
-The implementation is a local single-user tool. The showcase contains a clean interface photo without saved findings. Videos, archives, `.env`, model files, caches, SQLite data and downloaded executables are ignored. A future hosted service needs authentication, per-user isolation and additional abuse/resource controls before exposing scanning publicly.
+The implementation is a local single-user tool. The showcase contains clean interface photos without saved findings. Videos, archives, `.env`, model files, caches, SQLite data and downloaded executables are ignored. A future hosted service needs authentication, per-user isolation and additional abuse/resource controls before exposing scanning publicly.
 
 See `SECURITY.md` for security boundaries. Automated checks and completed scans do not imply a discovered new CVE or endorsement by an upstream project.
