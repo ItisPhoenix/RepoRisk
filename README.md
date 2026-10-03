@@ -26,7 +26,7 @@ Actual interface screenshots, cropped to exclude saved investigations and findin
 
 ## Start on Windows
 
-Prerequisites: Windows, Git and `uv`. Edge is used only for optional browser tests. The repository is private, so clone with an authorized GitHub account. RepoRisk uses Python 3.12 and a native, checksum-verified OSV-Scanner 2.6.0. Docker is unnecessary.
+Prerequisites: Windows, Git and `uv`. Edge is used only for optional browser tests. The repository is public, so GitHub authentication is optional for cloning. RepoRisk uses Python 3.12 and a native, checksum-verified OSV-Scanner 2.6.0. Docker is unnecessary.
 
 ```powershell
 git clone https://github.com/ItisPhoenix/RepoRisk.git
