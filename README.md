@@ -1,6 +1,10 @@
 # RepoRisk
 
-Local dependency-security investigations built from real public GitHub files and published OSV advisories, with separately labelled AI review briefs.
+**Paste a public GitHub repo URL and see which of its pinned Python and npm dependencies have known vulnerabilities.**
+
+RepoRisk reads the repository's lockfiles at an exact commit, checks every pinned package against published [OSV](https://osv.dev) advisories, and shows each finding with its source link and severity. Optional AI briefs explain the findings, clearly labelled as AI output, using local Ollama by default or a hosted API you choose. It never runs the repository's code, and the scan itself runs on your machine.
+
+> **Platform:** the setup and start scripts are for Windows (PowerShell). The app itself is Python 3.12 and serves a local dashboard at `http://127.0.0.1:8765`.
 
 ## Interface
 
@@ -60,6 +64,9 @@ History is kept in `.data/history.db`. Unchanged files, scanner projections and 
 
 ## What the evidence means
 
+<details>
+<summary>Scope, limits and how to read findings</summary>
+
 - Supported: `uv.lock`, `poetry.lock`, fully pinned `requirements.txt`, `package-lock.json`.
 - Scope: downloaded lockfile/manifest dependency snapshots, **not installed deployment inventory**.
 - Requirements includes, URLs, editable installs and unpinned declarations are excluded and disclosed. The original file remains unchanged; a pinned scanner projection is kept separately.
@@ -73,7 +80,12 @@ History is kept in `.data/history.db`. Unchanged files, scanner projections and 
 - Severity is published CVSS where parseable, otherwise published database severity, otherwise **Unknown**. Equivalent advisory aliases are deduplicated per package/version.
 - First ten findings get automatic briefs. Later findings remain visible, with an explicit Generate brief action. Provider failures never remove scanner evidence or trigger fallback.
 
+</details>
+
 ## Verification
+
+<details>
+<summary>Test commands</summary>
 
 ```powershell
 uv run reporisk doctor
@@ -91,6 +103,8 @@ uv run reporisk doctor --live
 Windows browser checks reuse installed Edge. On systems without Edge, run `uv run playwright install chromium` and set `REPORISK_BROWSER_CHANNEL=chromium`. Browser tests are explicitly skipped unless enabled; unit-test passes do not establish live acceptance.
 
 Positive ordinary-data fixtures should be unchanged captured upstream evidence with provenance. Negative transport/protocol/process responses in unit tests are simulated safeguards, not report examples. Local acceptance artifacts are recorded in `.data/acceptance/` and are intentionally not automatically committed.
+
+</details>
 
 ## Architecture
 
